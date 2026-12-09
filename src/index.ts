@@ -84,7 +84,7 @@ export default class ScrapingBrowser {
     await page?.goto(url);
     const screenshot = await page?.screenshot({ fullPage: options.fullPage });
     await browser.close();
-    return screenshot;
+    return screenshot ? Buffer.from(screenshot) : undefined;
   }
 }
 
