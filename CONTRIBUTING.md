@@ -2,6 +2,8 @@
 
 ## Development
 
+To work on the SDK you need Node.js 22.18 or newer. The build tool (`tsup` 9) needs it, even though the published package runs on 22.12 or newer. On an older 22.x, `npm ci` prints an `EBADENGINE` warning for `tsup` and the build can fail.
+
 ```bash
 npm ci
 npm run lint
