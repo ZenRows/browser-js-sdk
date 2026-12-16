@@ -1,6 +1,6 @@
 {
   "name": "@zenrows/browser-sdk",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Zenrows Browser JavaScript SDK",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
