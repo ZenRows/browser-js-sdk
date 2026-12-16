@@ -11,3 +11,7 @@
     <a href="https://www.zenrows.com/pricing?utm_source=github&utm_medium=readme&utm_campaign=browser-js-sdk">Pricing</a>
 </p>
 <br/>
+
+## Requirements
+
+Node.js 22.12 or newer.
