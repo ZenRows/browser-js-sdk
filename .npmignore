@@ -10,3 +10,7 @@ tsconfig.json
 .eslintrc.js
 .prettierrc.json
 biome.json
+.github
+.editorconfig
+.prettierrc
+CONTRIBUTING.md
