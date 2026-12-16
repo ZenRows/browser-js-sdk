@@ -164,9 +164,9 @@ describe("ScrapingBrowser", () => {
     });
 
     test("connects via the computed connect URL, navigates, and returns the screenshot buffer", async () => {
-      const expectedBuffer = Buffer.from("fake-png-bytes");
+      const pngBytes = new TextEncoder().encode("fake-png-bytes");
       const goto = vi.fn().mockResolvedValue(undefined);
-      const screenshotFn = vi.fn().mockResolvedValue(expectedBuffer);
+      const screenshotFn = vi.fn().mockResolvedValue(pngBytes);
       const page = { goto, screenshot: screenshotFn };
       const close = vi.fn().mockResolvedValue(undefined);
       const pages = vi.fn().mockResolvedValue([page]);
@@ -187,7 +187,10 @@ describe("ScrapingBrowser", () => {
       expect(goto).toHaveBeenCalledWith("https://example.com");
       expect(screenshotFn).toHaveBeenCalledWith({ fullPage: true });
       expect(close).toHaveBeenCalledOnce();
-      expect(result).to.equal(expectedBuffer);
+      expect(Buffer.isBuffer(result)).toBe(true);
+      expect(result?.toString("base64")).toBe(
+        Buffer.from("fake-png-bytes").toString("base64"),
+      );
 
       connectSpy.mockRestore();
     });
@@ -195,7 +198,7 @@ describe("ScrapingBrowser", () => {
     test("forwards the proxy option into the connect URL used for the browser session", async () => {
       const page = {
         goto: vi.fn().mockResolvedValue(undefined),
-        screenshot: vi.fn().mockResolvedValue(Buffer.from("x")),
+        screenshot: vi.fn().mockResolvedValue(new Uint8Array([120])),
       };
       const connect = vi.fn().mockResolvedValue({
         pages: vi.fn().mockResolvedValue([page]),
