@@ -221,5 +221,100 @@ describe("ScrapingBrowser", () => {
 
       connectSpy.mockRestore();
     });
+
+    test("closes the browser session when page.goto rejects", async () => {
+      const close = vi.fn().mockResolvedValue(undefined);
+      const page = {
+        goto: vi.fn().mockRejectedValue(new Error("Navigation timeout")),
+        screenshot: vi.fn(),
+      };
+      const connect = vi.fn().mockResolvedValue({
+        pages: vi.fn().mockResolvedValue([page]),
+        close,
+      });
+
+      const puppeteer = await import("puppeteer-core");
+      const connectSpy = vi
+        .spyOn(puppeteer.default, "connect")
+        .mockImplementation(connect);
+
+      try {
+        await expect(browser.screenshot("https://example.com")).rejects.toThrow(
+          "Navigation timeout",
+        );
+        expect(close).toHaveBeenCalledOnce();
+      } finally {
+        connectSpy.mockRestore();
+      }
+    });
+
+    test("closes the browser session when page.screenshot rejects", async () => {
+      const close = vi.fn().mockResolvedValue(undefined);
+      const page = {
+        goto: vi.fn().mockResolvedValue(undefined),
+        screenshot: vi.fn().mockRejectedValue(new Error("Screenshot failed")),
+      };
+      const connect = vi.fn().mockResolvedValue({
+        pages: vi.fn().mockResolvedValue([page]),
+        close,
+      });
+
+      const puppeteer = await import("puppeteer-core");
+      const connectSpy = vi
+        .spyOn(puppeteer.default, "connect")
+        .mockImplementation(connect);
+
+      try {
+        await expect(browser.screenshot("https://example.com")).rejects.toThrow(
+          "Screenshot failed",
+        );
+        expect(close).toHaveBeenCalledOnce();
+      } finally {
+        connectSpy.mockRestore();
+      }
+    });
+
+    test("closes the browser session when browser.pages rejects", async () => {
+      const close = vi.fn().mockResolvedValue(undefined);
+      const connect = vi.fn().mockResolvedValue({
+        pages: vi.fn().mockRejectedValue(new Error("Pages failed")),
+        close,
+      });
+
+      const puppeteer = await import("puppeteer-core");
+      const connectSpy = vi
+        .spyOn(puppeteer.default, "connect")
+        .mockImplementation(connect);
+
+      try {
+        await expect(browser.screenshot("https://example.com")).rejects.toThrow(
+          "Pages failed",
+        );
+        expect(close).toHaveBeenCalledOnce();
+      } finally {
+        connectSpy.mockRestore();
+      }
+    });
+
+    test("returns undefined and closes the browser when no pages exist", async () => {
+      const close = vi.fn().mockResolvedValue(undefined);
+      const connect = vi.fn().mockResolvedValue({
+        pages: vi.fn().mockResolvedValue([]),
+        close,
+      });
+
+      const puppeteer = await import("puppeteer-core");
+      const connectSpy = vi
+        .spyOn(puppeteer.default, "connect")
+        .mockImplementation(connect);
+
+      try {
+        const result = await browser.screenshot("https://example.com");
+        expect(result).toBeUndefined();
+        expect(close).toHaveBeenCalledOnce();
+      } finally {
+        connectSpy.mockRestore();
+      }
+    });
   });
 });
