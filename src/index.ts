@@ -76,7 +76,7 @@ export default class ScrapingBrowser {
     }
 
     const browser = await puppeteer.connect({
-      browserWSEndpoint: this.getConnectURL({ proxy: options.proxy }),
+      browserWSEndpoint: this.getConnectURL(options),
     });
 
     try {
