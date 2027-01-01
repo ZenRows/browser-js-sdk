@@ -79,12 +79,15 @@ export default class ScrapingBrowser {
       browserWSEndpoint: this.getConnectURL({ proxy: options.proxy }),
     });
 
-    const pages = await browser.pages();
-    const page = pages[0];
-    await page?.goto(url);
-    const screenshot = await page?.screenshot({ fullPage: options.fullPage });
-    await browser.close();
-    return screenshot ? Buffer.from(screenshot) : undefined;
+    try {
+      const pages = await browser.pages();
+      const page = pages[0];
+      await page?.goto(url);
+      const screenshot = await page?.screenshot({ fullPage: options.fullPage });
+      return screenshot ? Buffer.from(screenshot) : undefined;
+    } finally {
+      await browser.close();
+    }
   }
 }
 
