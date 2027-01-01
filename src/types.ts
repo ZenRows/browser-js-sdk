@@ -275,13 +275,15 @@ export enum ProxyCountry {
   ZW = "zw",
 }
 
+/* af, me, na and sa are also ProxyCountry codes, so those regions are prefixed
+to tell them apart. The prefix is removed when building the connect URL */
 export enum ProxyRegion {
-  Africa = "af",
+  Africa = "region-af",
   AsiaPacific = "ap",
   Europe = "eu",
-  MiddleEast = "me",
-  NorthAmerica = "na",
-  SouthLatinAmerica = "sa",
+  MiddleEast = "region-me",
+  NorthAmerica = "region-na",
+  SouthLatinAmerica = "region-sa",
 }
 
 export namespace ProxyRegion {

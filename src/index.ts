@@ -41,7 +41,7 @@ export default class ScrapingBrowser {
       url += ProxyCountry.isValid(opts.proxy.location)
         ? `&proxy_country=${opts.proxy.location}`
         : ProxyRegion.isValid(opts.proxy.location)
-          ? `&proxy_region=${opts.proxy.location}`
+          ? `&proxy_region=${opts.proxy.location.replace("region-", "")}`
           : "";
     }
 

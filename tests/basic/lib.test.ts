@@ -76,16 +76,71 @@ describe("ScrapingBrowser", () => {
   });
 
   test("should return the api url with proxy region", () => {
-    // ProxyRegion.Europe === "eu" — the wire format is the short code, same as
-    // every other region (ap/na/me/sa/af) and the analogous proxy_country
-    // branch above. A prior version of this test asserted "europe" here,
-    // which never matched and had silently never run (deps weren't installed).
+    // The wire format is always the short code, even for the regions whose enum
+    // value is prefixed so it doesn't collide with ProxyCountry.
     expect(
       browser.getConnectURL({
         proxy: { location: ProxyRegion.Europe },
       }),
     ).to.equal("wss://browser.zenrows.com?apikey=test&proxy_region=eu");
   });
+
+  test.each([
+    ["Africa", ProxyRegion.Africa, "af"],
+    ["AsiaPacific", ProxyRegion.AsiaPacific, "ap"],
+    ["Europe", ProxyRegion.Europe, "eu"],
+    ["MiddleEast", ProxyRegion.MiddleEast, "me"],
+    ["NorthAmerica", ProxyRegion.NorthAmerica, "na"],
+    ["SouthLatinAmerica", ProxyRegion.SouthLatinAmerica, "sa"],
+  ])("sends ProxyRegion.%s as proxy_region", (_name, location, code) => {
+    expect(browser.getConnectURL({ proxy: { location } })).to.equal(
+      `wss://browser.zenrows.com?apikey=test&proxy_region=${code}`,
+    );
+  });
+
+  test.each([
+    ["AF", ProxyCountry.AF, "af"],
+    ["ME", ProxyCountry.ME, "me"],
+    ["NA", ProxyCountry.NA, "na"],
+    ["SA", ProxyCountry.SA, "sa"],
+  ])(
+    "sends ProxyCountry.%s, which shares its code with a region, as proxy_country",
+    (_name, location, code) => {
+      expect(browser.getConnectURL({ proxy: { location } })).to.equal(
+        `wss://browser.zenrows.com?apikey=test&proxy_country=${code}`,
+      );
+    },
+  );
+
+  test.each(["ap", "eu"])(
+    "accepts the plain code %s as a ProxyRegion member",
+    (code: string) => {
+      const names: Record<ProxyRegion, string> = {
+        [ProxyRegion.Africa]: "Africa",
+        [ProxyRegion.AsiaPacific]: "Asia Pacific",
+        [ProxyRegion.Europe]: "Europe",
+        [ProxyRegion.MiddleEast]: "Middle East",
+        [ProxyRegion.NorthAmerica]: "North America",
+        [ProxyRegion.SouthLatinAmerica]: "South Latin America",
+      };
+
+      if (!ProxyRegion.isValid(code)) {
+        throw new Error(`${code} should be a valid region`);
+      }
+      expect(names[code]).to.be.a("string");
+      expect(browser.getConnectURL({ proxy: { location: code } })).to.equal(
+        `wss://browser.zenrows.com?apikey=test&proxy_region=${code}`,
+      );
+    },
+  );
+
+  test.each(["af", "me", "na", "sa"])(
+    "treats the plain code %s as a country, not a region",
+    (code) => {
+      expect(ProxyRegion.isValid(code)).to.equal(false);
+      expect(ProxyCountry.isValid(code)).to.equal(true);
+    },
+  );
 
   test("an unrecognized proxy location is silently dropped, not rejected", () => {
     // Documents current behavior: getConnectURL has no else-throw branch for
