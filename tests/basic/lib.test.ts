@@ -222,6 +222,57 @@ describe("ScrapingBrowser", () => {
       connectSpy.mockRestore();
     });
 
+    test("forwards the sessionTTL option into the connect URL used for the browser session", async () => {
+      const page = {
+        goto: vi.fn().mockResolvedValue(undefined),
+        screenshot: vi.fn().mockResolvedValue(new Uint8Array([120])),
+      };
+      const connect = vi.fn().mockResolvedValue({
+        pages: vi.fn().mockResolvedValue([page]),
+        close: vi.fn().mockResolvedValue(undefined),
+      });
+
+      const puppeteer = await import("puppeteer-core");
+      const connectSpy = vi
+        .spyOn(puppeteer.default, "connect")
+        .mockImplementation(connect);
+
+      try {
+        await browser.screenshot("https://example.com", {
+          proxy: { location: ProxyCountry.US },
+          sessionTTL: 120,
+        });
+
+        expect(connectSpy).toHaveBeenCalledWith({
+          browserWSEndpoint:
+            "wss://browser.zenrows.com?apikey=test&proxy_country=us&session_ttl=2m",
+        });
+      } finally {
+        connectSpy.mockRestore();
+      }
+    });
+
+    test("rejects an out-of-range sessionTTL without opening a browser session", async () => {
+      const connect = vi.fn().mockResolvedValue({
+        pages: vi.fn().mockResolvedValue([]),
+        close: vi.fn().mockResolvedValue(undefined),
+      });
+
+      const puppeteer = await import("puppeteer-core");
+      const connectSpy = vi
+        .spyOn(puppeteer.default, "connect")
+        .mockImplementation(connect);
+
+      try {
+        await expect(
+          browser.screenshot("https://example.com", { sessionTTL: 30 }),
+        ).rejects.toThrow(ParameterValidationError);
+        expect(connectSpy).not.toHaveBeenCalled();
+      } finally {
+        connectSpy.mockRestore();
+      }
+    });
+
     test("closes the browser session when page.goto rejects", async () => {
       const close = vi.fn().mockResolvedValue(undefined);
       const page = {
